@@ -4,16 +4,16 @@
 
 Paste one complete URL at a time in **Plugins → Add plugin**. Open a new session to select the preset.
 
-## dsh-standard-boost · 0.1.0
+## dsh-standard-boost · 0.2.0
 
 ```text
-git+https://github.com/awa1113/dsh-boost-presets.git#3b66230bf936ff6a0693b717e69bdf0f64172bc0&path:/packages/standard-boost
+git+https://github.com/awa1113/dsh-boost-presets.git#a6dd41f618d2f2e1d2cfcf8f8ce8386c678c3c82&path:/packages/standard-boost
 ```
 
-## dsh-astra-lite · 0.1.0
+## dsh-astra-lite · 0.2.0
 
 ```text
-git+https://github.com/awa1113/dsh-boost-presets.git#3b66230bf936ff6a0693b717e69bdf0f64172bc0&path:/packages/astra-lite
+git+https://github.com/awa1113/dsh-boost-presets.git#a6dd41f618d2f2e1d2cfcf8f8ce8386c678c3c82&path:/packages/astra-lite
 ```
 
 ## 更新与移除 / Updates and removal

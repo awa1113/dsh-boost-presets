@@ -19,6 +19,19 @@
       },
       "versions": [
         {
+          "version": "0.2.0",
+          "publishTimestamp": 1798810945,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/awa1113/dsh-boost-presets",
+            "commit": "a6dd41f618d2f2e1d2cfcf8f8ce8386c678c3c82",
+            "path": "packages/standard-boost"
+          },
+          "engines": {
+            "dsh": "^0.4.0-rc.1"
+          }
+        },
+        {
           "version": "0.1.0",
           "publishTimestamp": 1798803221,
           "source": {
@@ -49,6 +62,19 @@
         "directory": "packages/astra-lite"
       },
       "versions": [
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1798810945,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/awa1113/dsh-boost-presets",
+            "commit": "a6dd41f618d2f2e1d2cfcf8f8ce8386c678c3c82",
+            "path": "packages/astra-lite"
+          },
+          "engines": {
+            "dsh": "^0.4.0-rc.1"
+          }
+        },
         {
           "version": "0.1.0",
           "publishTimestamp": 1798803221,
