@@ -1,6 +1,6 @@
 {
   "name": "dsh-astra-lite",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A lightweight DSH preset for using installed tools and skills without a coding workflow.",
   "type": "module",
   "engines": { "dsh": "^0.4.0-rc.1" },
@@ -10,6 +10,6 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["cordis.patch.yml", "index.js", "icon.svg", "locale/*.json", "README.md"],
+  "files": ["cordis.patch.yml", "index.js", "grill.js", "icon.svg", "locale/*.json", "README.md"],
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
 }

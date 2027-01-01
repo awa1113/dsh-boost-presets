@@ -18,6 +18,7 @@ const config = planning.config.find(row => row.name === manifest.name).config
 function mount() {
   let section, guard
   const ctx = {
+    on() {},
     planMode: { get: agent => agent.state },
     systemPrompt: {
       section: value => { section = value },
@@ -35,7 +36,10 @@ test('Astra Lite inserts just one independent preset and keeps the policy in its
   assert.equal(preset.config.id, 'astra-lite')
   assert.equal(preset.name, '@deepseek-ai/dsh-agent-preset')
   assert.equal(planning.isolate.planMode, true)
-  assert.deepEqual(inject, ['systemPrompt', 'planMode', 'tools'])
+  assert.deepEqual(inject, ['systemPrompt', 'planMode', 'tools', 'agents', 'skills', 'sessionProjections', 'workingDirectory'])
+  assert.equal(config.deferGrill, true)
+  assert.equal(plugins.get('tool-skill').config.catalogDescriptionMaxLength, 160)
+  assert.equal(plugins.get('agent-instructions').config.maxBytes, 65536)
   assert.equal(plan, config.plan)
   assert.throws(() => apply({}, {}), /plan-mode/)
 })

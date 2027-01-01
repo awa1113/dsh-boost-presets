@@ -1,4 +1,6 @@
-export const inject = ['systemPrompt', 'planMode', 'tools']
+import { deferGrill } from './grill.js'
+
+export const inject = ['systemPrompt', 'planMode', 'tools', 'agents', 'skills', 'sessionProjections', 'workingDirectory']
 
 const entry = 'DSH plugins expose tools and skills. Load the relevant skill before using a plugin that requires it (computer-use before cua_run_code). Follow the user’s scope and host permissions.'
 const planTools = new Set([
@@ -6,8 +8,9 @@ const planTools = new Set([
 ])
 
 // This row is mounted in the preset's own planMode realm, never on the Host.
-export function apply(ctx, { plan }) {
+export function apply(ctx, { plan, deferGrill: enabled }) {
   if (typeof plan !== 'string' || !plan.trim()) throw new Error('Astra Lite needs plan-mode instructions')
+  if (enabled === true) deferGrill(ctx)
 
   // A complete prompt replaces all other sections, including plan:policy and
   // plan:status. Render the same policy here, using DSH's actual selection.

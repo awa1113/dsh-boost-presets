@@ -1,14 +1,24 @@
-# Offline DSH smoke test
+# Offline DSH regression and context measurements
 
-Run this file in a **dedicated Node.js process**, from the repository root. The test expects the unpacked desktop layout of DSH 0.4.0-rc.1 and a current Node.js (tested with Node 26). `DSH_INSTALL_DIR` must point to the `@deepseek-ai/dsh` CLI package directory, not the profile. DSH normally sets it for shell tools.
+Use a **dedicated Node process** from the repository root. Tested on Windows, Node 26.15.1 and the unpacked DSH 0.4.0-rc.1 layout. `DSH_INSTALL_DIR` must identify the installed `@deepseek-ai/dsh` CLI directory, not a profile. Unit tests require the repository's existing `yaml` dev dependency.
 
-```sh
-node integration/offline.mjs
-# Or check one preset and the upstream baseline:
-node integration/offline.mjs astra-lite
-node integration/offline.mjs standard-boost
+```powershell
+node --test --test-isolation=none tests/*.test.js
+node integration/offline.mjs                   # or append astra-lite / standard-boost
+node integration/context-metrics.mjs --sections --tools --desktop=integration/desktop-tools.example.json
+foreach ($n in 160,120,100) { node integration/context-metrics.mjs "--limit=$n" }
 ```
 
-The script uses the installation's real `dsh-app-boot`, SDK preset host, preset registry, agent factory, skill service, prompt assembler, plan state and tool guards. It creates a disposable test directory with local package links; it never installs a bundle. The test process redirects home and workspace paths there, disables the SDK server, telemetry and HMR, and does not start a model turn. `profileContext` and `pluginManager` are placeholders for registering the management tool, **not** a test of real installation or removal.
+Optional: only pass a **trusted local** `dsh-grill-deck` package. This imports its JS into the disposable test host, not the desktop profile. The real card handler runs with an in-memory `user-questions/request` answerer, not a real UI. No plugin is installed. Omit `--grill` to test Office instead.
 
-The test checks the stock Standard default, skill visibility, Astra's minimal prompt and plan-mode write denial, and Boost's session-based authorization transitions. Session messages for Boost are published synthetically. Only a forbidden `write` into the temporary directory reaches tool dispatch; shell access is checked with the registered guards, never by launching a shell. Counts describe this SDK composition only: the desktop's third-party plugins, dynamic schemas and model tokenizer can change actual costs.
+```powershell
+$deck = Join-Path $env:DSH_PROFILE_DIR 'node_modules/dsh-grill-deck'
+node integration/context-metrics.mjs "--grill=$deck" --static-grill
+foreach ($n in 160,120,100) { node integration/context-metrics.mjs "--grill=$deck" "--limit=$n" }
+```
+
+Optional foreground smoke test: set `OFFLINE_TEST_SHELL=1` in the test process for `node integration/offline.mjs astra-lite`. This dispatches only `echo astra-ok` to the SDK shell. A nested Windows sandbox may reject setup; without this option the suite checks the shell declaration, absence of the background parameter, and guards only. Do not count that as an actual command run.
+
+`integration/sdk.mjs` uses real DSH boot, preset composition, registry, Agent lifecycle, skills, prompt assembly, plan state and tool guards. It creates a disposable home, resolves packages through process-local Node module hooks and pins manifest copies there for compatibility checks. No junctions, duplicate host runtime, dependency installation or profile changes. It changes process environment and blocks fetch, disables startup, server, telemetry and HMR, and never starts a model call. Management services are placeholders. The SDK tests assert ACTIVE and an unbroken new-session roster; they are not desktop menu, installation or model tests.
+
+The tests synthesize turn, claim and admission events. `offline.mjs` checks both permitted and rejected temp file calls, Office, multiple scopes, actual rendered guidance and plan transitions. `context-metrics.mjs` measures `ToolStep` + `assemble()` and first pre-step messages. The activation and resume samples are new assemblies only; `null` means no message stage. Resume uses a synthetic Native request header and real session persistence. `--desktop` accepts a JSON array of **names only** from `Tool.listTools`; the example is a non-cold snapshot, not an expectation. Do not save prompts, file contents, credentials or full requests. See [results and limits](../docs/PRESET-BENCHMARK.md).

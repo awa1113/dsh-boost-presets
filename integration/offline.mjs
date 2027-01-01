@@ -1,64 +1,10 @@
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync, symlinkSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { withSdk } from './sdk.mjs'
 
-const cli = process.env.DSH_INSTALL_DIR
-assert(cli, 'Set DSH_INSTALL_DIR to the @deepseek-ai/dsh installation directory')
-const req = createRequire(resolve(cli, 'package.json'))
-const original = process.cwd()
 const ids = process.argv.length > 2 ? process.argv.slice(2) : ['standard-boost', 'astra-lite']
-assert.ok(ids.every(id => ['standard-boost', 'astra-lite'].includes(id)))
-const packageDir = id => join(import.meta.dirname, '..', 'packages', id)
-const bundle = name => dirname(req.resolve(`@deepseek-ai/dsh-${name}/package.json`))
-const label = 'preset smoke test'
-const home = mkdtempSync(join(tmpdir(), 'dsh-presets-test-'))
-let ctx
-try {
-  process.chdir(home)
-  for (const key of Object.keys(process.env)) {
-    if (/^(DSH_|DEEPSEEK_|OPENAI_|ANTHROPIC_)/i.test(key)) delete process.env[key]
-  }
-  Object.assign(process.env, { DSH_HOME: home, DSH_AGENTS_HOME: home, HOME: home, USERPROFILE: home, DSH_INSTALL_DIR: cli })
-  globalThis.fetch = () => { throw new Error('Unexpected HTTP request in offline test') }
-  mkdirSync(join(home, 'node_modules'))
-  symlinkSync(dirname(bundle('agent-preset')), join(home, 'node_modules', '@deepseek-ai'), 'junction')
-  for (const id of ids) symlinkSync(packageDir(id), join(home, 'node_modules', 'dsh-' + id), 'junction')
-  const load = name => import(pathToFileURL(req.resolve(`@deepseek-ai/dsh-${name}`)).href)
-  const { boot, loadOverlayPatches } = await load('app-boot')
-  const { scopeOf } = await load('scope')
-  const { agentEvents } = await load('agent')
-  const { createUserMessage } = await load('llm')
-  const root = join(home, 'cordis.yml')
-  writeFileSync(root, '[]\n')
-  const patches = [
-    ...['base', 'sdk-app', 'sdk-preset'].map(name => join(bundle(name), 'cordis.patch.yml')),
-    join(bundle('sdk-preset'), 'presets', 'standard.patch.yml'),
-    ...ids.map(id => join(packageDir(id), 'cordis.patch.yml')),
-  ].flatMap(file => loadOverlayPatches(label, file))
-  for (const id of ['sdk-app-startup', 'sdk-jsonrpc-server', 'hmr', 'otel', 'session-telemetry-otel', 'llm-pi-ai', 'plugin-recommendations', 'creation-recommendations', 'plugin-manager']) {
-    patches.push({ id, disabled: true })
-  }
-  patches.push({ id: 'schedule', inject: [] })
-  // Only test availability of the management tool; never contact a real profile.
-  ctx = await boot(label, root, patches, rootCtx => {
-    rootCtx.provide('profileContext', { dir: home, name: 'offline' })
-    rootCtx.provide('pluginManager', {})
-  })
-  assert.equal((await ctx.agentPresets.resolve()).id, 'standard')
-  // The picker hides broken rows even if the bundle and its declaration loaded.
-  const { presets } = await ctx.agentPresets.remoteExportList()
-  const inventory = await ctx.agentPresets.compositionInventory()
-  for (const id of ids) {
-    const row = presets.find(p => p.id === id)
-    assert(row, `${id}: not in the new-session roster`)
-    assert.equal(row.broken, undefined, `${id}: ${row.broken}`)
-    const policy = inventory.find(p => p.id === id)?.rows.find(r => r.moduleName === `dsh-${id}`)
-    assert.equal(policy?.enabled, true, `${id}: policy not enabled`)
-    assert.equal(policy.fiberState, 2, `${id}: policy is not ACTIVE (Cordis FiberState)`)
-  }
+await withSdk(ids, async ({ ctx, home, scopeOf, agentEvents, createUserMessage, ToolStep, options }) => {
   const shell = process.platform === 'win32' ? 'pwsh' : 'bash'
   const file = join(home, 'test.txt')
   const write = { file_path: 'test.txt', content: 'forbidden' }
@@ -66,17 +12,19 @@ try {
   for (const id of ['standard', ...ids]) {
     const preset = await ctx.agentPresets.resolve(id)
     assert.equal(preset.broken, undefined)
-    const handle = await ctx.agents.create({
-      agentOptions: { provider: 'deepseek', model: 'deepseek-flash' },
-      setup: async agentCtx => { await ctx.agentPresets.mount(agentCtx, id) },
-    })
+    const handle = await ctx.agents.create(options(id))
     try {
       const { agent } = handle
       const scope = scopeOf(agent.ctx)
-      const assemble = () => ctx.systemPrompt.assemble({ agent, session: agent.session, scope })
+      const assemble = () => ctx.systemPrompt.assemble({ agent, session: agent.session, scope, signal,
+        modelSelection: agent.model.current(), toolStep: ToolStep.capture(ctx.tools, agent) })
+      const events = agentEvents(ctx, agent)
+      const admit = (messages, turn, step) => events.waterfall('agent/pre-step', {
+        messages, turn, step, signal, modelSelection: agent.model.current(),
+      }, async () => ({ kind: 'enter', messages }))
       const { sections, tools } = await assemble()
       const { skills } = await ctx.skills.snapshot({ scope, cwd: home })
-      console.log(`${id}: ${sections.filter(s => s.text).length} nonempty sections, ${tools.length} tools, ${skills.length} skills`)
+      console.log(`${id} (idle registry): ${sections.filter(s => s.text).length} nonempty sections, ${tools.length} tools, ${skills.length} skills`)
       const has = name => tools.some(t => t.name === name)
       const guard = (name, args = {}) => ctx.tools.checkGuards({ name, agent, arguments: args, signal })
       const plan = ctx.agentPresets.serviceFor(agent, 'planMode')
@@ -100,8 +48,29 @@ try {
         const denied = await dispatch('write', write)
         assert(denied.isError && !existsSync(file))
         assert.match(denied.error.message, /Plan mode/)
-        plan.set(agent, false)
+        assert(!has('document_render'))
+        assert.equal((await dispatch('skill', { name: 'office' })).isError, false)
+        assert((await assemble()).tools.some(t => t.name === 'document_render'))
+        assert(guard('document_render'))
+        agent.session.append('turn/start', { turn: 1 })
+        assert.equal(plan.set(agent, false), 'queued')
+        assert.doesNotMatch((await assemble()).sections[0].text, /Plan mode/)
+        assert(guard('write', write))
+        assert.equal((await admit([], 1, 1)).kind, 'enter')
         assert.equal(guard('write', write), undefined)
+        assert.equal(guard('document_render'), undefined)
+        assert(!Object.hasOwn(tools.find(t => t.name === shell).parameters.properties, 'run_in_background'))
+        assert.equal(guard(shell), undefined)
+        if (process.env.OFFLINE_TEST_SHELL === '1') {
+          const result = await dispatch(shell, { command: 'echo astra-ok', description: 'Print a fixed offline test value' })
+          assert.equal(result.isError, false, result.error?.message)
+          assert.match(result.content.map(b => b.text).join(''), /astra-ok/)
+        }
+        const path = 'astra.txt'
+        assert.equal((await dispatch('write', { file_path: path, content: 'smoke' })).isError, false)
+        assert.equal((await dispatch('read', { file_path: path })).isError, false)
+        assert.equal((await dispatch('present', { files: [{ path }] })).isError, false)
+        agent.session.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
       } else if (id === 'standard') {
         assert.equal(guard('write', write), undefined)
         assert(has('todo_write') && has('apply_patch'))
@@ -114,13 +83,31 @@ try {
         const begin = async (text, mode) => {
           agent.session.append('turn/start', { turn: ++turn })
           const messages = [message(text)]
-          const decision = await agentEvents(ctx, agent).waterfall('agent/pre-step', {
-            messages, turn, step: 1, signal, modelSelection: agent.model.current(),
-          }, async () => ({ kind: 'enter', messages }))
+          events.emit('agent/inbox/claimed', { message: messages[0], turn })
+          const view = await assemble()
+          const visible = new Set(view.tools.map(t => t.name))
+          for (const name of ['read', 'skill', 'plugin_manager']) assert(visible.has(name))
+          for (const name of ['write', 'edit']) assert.equal(visible.has(name), mode !== 'observe')
+          for (const name of [shell, 'apply_patch', 'subagent', 'present', 'create_goal']) {
+            assert.equal(visible.has(name), mode === 'run', name)
+          }
+          const body = view.sections.map(s => s.text).join('\n')
+          assert.match(body, /根因/)
+          if (mode !== 'run') assert.doesNotMatch(body, /apply_patch|create_goal|job_kill|Use present to publish/)
+          else assert.match(body, /Prefer apply_patch/)
+          // Even a run preview cannot authorize a single call before admission.
+          assert(guard(shell))
+          assert(guard('write', write))
+          const decision = await admit(messages, turn, 1)
           assert.equal(decision.kind, 'enter')
           const status = decision.messages.find(m => m.source.kind === 'standard-boost')
           assert(status?.content[0].text.includes(mode), `Expected mode ${mode} for ${text}`)
+          if (mode !== 'run') assert.match(status.content[0].text, /list_plugins\/list_bundles\/list_version_exemptions/)
+          for (const { message, intent } of view.systemUpdates(false)) {
+            agent.session.append('system/message', { turn, step: 1, message }, intent)
+          }
           for (const data of decision.messages) publish(data)
+          assert.deepEqual((await assemble()).tools, view.tools)
         }
         const end = () => agent.session.append('turn/end', { turn, reason: { kind: 'completed' } })
         const command = { command: 'echo smoke', description: 'Smoke test' }
@@ -132,6 +119,11 @@ try {
         const denied = await dispatch('write', write)
         assert(denied.isError && !existsSync(file))
         assert.match(denied.error.message, /Standard Boost/)
+        assert.equal((await dispatch('skill', { name: 'office' })).isError, false)
+        assert(!(await assemble()).tools.some(t => t.name === 'document_render'))
+        assert(guard('document_render'))
+        assert(guard('plugin_manager', { action: 'install_bundle' }))
+        assert.equal(guard('plugin_manager', { action: 'list_plugins' }), undefined)
         publish(message('!run echo smoke', 'test-plugin'))
         assert(guard(shell, command))
         end()
@@ -143,10 +135,35 @@ try {
         assert(guard('write', write))
         await begin('!run echo smoke', 'run')
         assert.equal(guard(shell, command), undefined)
+        assert((await assemble()).tools.some(t => t.name === 'document_render'))
+        const peer = await ctx.agents.create(options(id))
+        try {
+          peer.agent.session.append('turn/start', { turn: 1 })
+          assert(!ctx.tools.get(shell, peer.agent))
+          assert(ctx.tools.get(shell, agent))
+          peer.agent.session.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
+        } finally { await peer.dispose() }
+        const steering = message('暂停')
+        events.emit('agent/inbox/claimed', { message: steering, turn })
+        assert(!(await assemble()).tools.some(t => t.name === shell))
+        publish(steering)
+        assert(guard(shell, command))
+        end()
+        await begin('!run echo again', 'run')
         plan.set(agent, true)
         assert(guard(shell, command))
         assert(guard('write', write))
-        plan.set(agent, false)
+        // An in-turn transition is pending until the next accepted pre-step.
+        agent.session.append('step/end', { turn, step: 1 })
+        const pending = await assemble()
+        assert(pending.tools.some(t => t.name === 'exit_plan_mode'))
+        assert(!pending.tools.some(t => t.name === shell))
+        assert((await admit([], turn, 2)).messages.some(m => m.source.kind === 'standard-boost'))
+        assert.equal(plan.set(agent, false), 'queued')
+        assert(guard(shell, command))
+        const exited = await admit([], turn, 3)
+        assert(exited.messages.some(m => m.source.kind === 'standard-boost' && m.content[0].text.includes('observe')))
+        assert(guard(shell, command))
         end()
         plan.set(agent, true)
         await begin('!run should stay locked', 'observe')
@@ -164,8 +181,4 @@ try {
     }
   }
   console.log('Offline DSH preset checks passed.')
-} finally {
-  await ctx?.fiber.dispose()
-  process.chdir(original)
-  rmSync(home, { recursive: true, force: true })
-}
+})

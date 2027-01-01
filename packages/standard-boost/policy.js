@@ -1,4 +1,4 @@
-import { lstatSync } from 'node:fs'
+import { lstatSync, realpathSync } from 'node:fs'
 import path from 'node:path'
 
 // No inference from a verb inside a quotation, an attachment or tool output.
@@ -18,6 +18,8 @@ export function fold(state, event) {
   if (event.type === 'turn/end') return undefined
   if (!state) return undefined
   if (event.type === 'plan/mode' && event.data.active) return 'observe'
+  // A later steering message cannot grant access to an automatic continuation.
+  if (event.type === 'step/end' && state === 'waiting') return 'observe'
   if (event.type !== 'user/message' || event.data.source?.kind !== 'user') return state
   // Extra human messages in the same turn revoke rather than broaden access.
   return state === 'waiting' ? grant(event.data) : 'observe'
@@ -30,13 +32,24 @@ const inspection = new Set([
   'web_search',
 ])
 
+export const pluginQueries = ['list_plugins', 'list_bundles', 'list_version_exemptions']
+
+// Names for presentation only. Parameter and path checks still run at dispatch.
+export function offered(mode, name) {
+  return mode === 'run' || inspection.has(name) || name === 'plugin_manager' ||
+    (mode === 'edit' && (name === 'edit' || name === 'write'))
+}
+
 // This is a conservative local-file check, not an OS sandbox. Reject aliases,
 // links and hardlinks; never try to validate remote paths on the local host.
 export function localFile(root, file) {
   if (!root || !path.isAbsolute(root) || typeof file !== 'string' || !file || file !== file.trim() ||
       path.isAbsolute(file) || /[:\u0000-\u001f]/.test(file)) return false
   const parts = file.split(/[\\/]/)
-  let current = root
+  // Windows sandbox providers may report the junction target even to lstat.
+  // Canonicalize the trusted root first (TEMP itself can use an 8.3 alias).
+  let current
+  try { current = realpathSync.native(root) } catch { return false }
   for (let i = 0; i < parts.length; i++) {
     const part = parts[i]
     if (part === '.' && i === 0 && parts.length > 1) continue
@@ -46,6 +59,7 @@ export function localFile(root, file) {
     try {
       const stat = lstatSync(current, { throwIfNoEntry: false })
       if (!stat) continue
+      if (path.relative(current, realpathSync.native(current)) !== '') return false
       if (stat.isSymbolicLink() || (i < parts.length - 1 ? !stat.isDirectory() : !stat.isFile() || stat.nlink !== 1)) return false
     } catch { return false }
   }
@@ -56,7 +70,7 @@ export function decide(mode, name, args, root) {
   if (mode === 'run') return
   if (args?.sandbox_permissions) return 'Standard Boost: no permission escalation in this mode.'
   if (inspection.has(name)) return
-  if (name === 'plugin_manager' && ['list_plugins', 'list_bundles', 'list_version_exemptions'].includes(args?.action)) return
+  if (name === 'plugin_manager' && pluginQueries.includes(args?.action)) return
   if (mode === 'edit' && (name === 'edit' || name === 'write')) {
     if (localFile(root, args?.file_path)) return
     return 'Standard Boost: use a local, workspace-relative file without traversal or links.'

@@ -31,6 +31,8 @@ test('A grant expires on turn end, another human message or entering plan mode',
   assert.equal(fold(active, { type: 'plan/mode', data: { active: true } }), 'observe')
   assert.equal(fold(active, { type: 'turn/end' }), undefined)
   assert.equal(fold(undefined, publish('!run unexpected')), undefined)
+  const automatic = fold(start, { type: 'step/end' })
+  assert.equal(fold(automatic, publish('!run steering')), 'observe')
 })
 
 test('Unclassified tools, escalation and broad mutation are denied unless full mode is chosen', () => {

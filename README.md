@@ -41,7 +41,10 @@ npm ci --ignore-scripts
 npm test
 # 需要设置 DSH_INSTALL_DIR，详见 integration/README.md
 npm run integration
+npm run metrics
 ```
+
+v0.2.0：[离线基准及验收状态](docs/PRESET-BENCHMARK.md) · [模型回归用例](docs/BEHAVIOR-TESTS.md)。Boost 按轮精简继承工具；Astra 对可发现的 Grill 访谈工具试行按需显示。
 
 两个包均无运行时 npm 依赖和安装脚本。离线集成使用真实 DSH SDK 和模拟用户消息，不请求模型，不代表实际模型准确率或桌面插件数量。见 [集成测试说明](integration/README.md)。
 

@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/*.test.js",
-    "integration": "node integration/offline.mjs"
+    "test": "node --test --test-isolation=none tests/*.test.js",
+    "integration": "node integration/offline.mjs",
+    "metrics": "node integration/context-metrics.mjs"
   },
   "devDependencies": { "yaml": "^2.8.2" }
 }

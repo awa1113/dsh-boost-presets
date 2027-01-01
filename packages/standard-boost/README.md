@@ -18,6 +18,12 @@
 
 **这不是系统沙箱。** 前缀控制本轮可调用的工具，不保证命令只影响消息中提到的对象。Shell 和第三方工具可能产生额外副作用。需要严格隔离时，请使用 DSH 的只读权限或独立环境。预设不会提升宿主权限。
 
+### 工具显示与验收
+
+调查、编辑和计划阶段按会话精简继承的工具定义和操作说明，完整执行不裁剪。宿主直接注册到 Agent 的工具仍可能可见；最终以执行守卫为准。受限档 `plugin_manager` 只允许 `list_plugins`、`list_bundles`、`list_version_exemptions`，仍须满足宿主审批。可以联网搜索（取决于提供方），但抓取网页、声明文件交付和发起委派需要完整档。无写入授权时报告直接给正文。
+
+预设引导模型先核对证据、保护已有修改、确认失败后的副作用，按最终可见结果报告已验证和未验证项。这些是行为指导，不是对模型判断的保证。上下文压缩沿用宿主摘要，不据此恢复写权限。
+
 ## English
 
 Select **Standard Boost** (`standard-boost`) in a new session. It sits alongside the original Standard preset. Start in read-only mode and grant extra access only when needed.
@@ -31,5 +37,9 @@ Select **Standard Boost** (`standard-boost`) in a new session. It sits alongside
 Put the prefix at the start of your message, followed by the specific task. Access expires after one turn. A plain “continue” does not renew it. Plan mode and subagents remain read-only.
 
 Without a prefix even a direct request to fix code stays read-only. Edit mode allows only `edit` and `write` with local workspace-relative paths, excluding links and `.git`; no `apply_patch`. Full mode lifts this preset's guard on all tools including plugin management. Additional user messages in the same turn revoke access. After planning, start a fresh turn with a prefix.
+
+Restricted turns narrow inherited tool definitions and guidance; full turns retain them. Agent-owned tools may still appear. The guard checks calls independently, allowing only `list_plugins`, `list_bundles` and `list_version_exemptions` on `plugin_manager` in restricted modes, subject to host approval. Web search may be available; fetching pages, presenting files and starting delegation need full access. Reports can be delivered inline.
+
+The prompt asks for direct evidence, minimal changes, checking partial effects before retrying and verification of user-visible outcomes. These are guidelines, not programmatic guarantees. Compaction uses the host summary without restoring grants.
 
 **This is not a system sandbox.** The prefix controls tool access, not the precise effects of a command. Shell commands and third-party tools may have additional side effects. For strict isolation, use read-only host permissions or a separate environment. The preset does not elevate host permissions.
