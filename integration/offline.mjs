@@ -48,6 +48,17 @@ try {
     rootCtx.provide('pluginManager', {})
   })
   assert.equal((await ctx.agentPresets.resolve()).id, 'standard')
+  // The picker hides broken rows even if the bundle and its declaration loaded.
+  const { presets } = await ctx.agentPresets.remoteExportList()
+  const inventory = await ctx.agentPresets.compositionInventory()
+  for (const id of ids) {
+    const row = presets.find(p => p.id === id)
+    assert(row, `${id}: not in the new-session roster`)
+    assert.equal(row.broken, undefined, `${id}: ${row.broken}`)
+    const policy = inventory.find(p => p.id === id)?.rows.find(r => r.moduleName === `dsh-${id}`)
+    assert.equal(policy?.enabled, true, `${id}: policy not enabled`)
+    assert.equal(policy.fiberState, 2, `${id}: policy is not ACTIVE (Cordis FiberState)`)
+  }
   const shell = process.platform === 'win32' ? 'pwsh' : 'bash'
   const file = join(home, 'test.txt')
   const write = { file_path: 'test.txt', content: 'forbidden' }
