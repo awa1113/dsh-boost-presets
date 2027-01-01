@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Standard Boost",
+    "description": "Choose Standard Boost in a new session for read-only investigation. Prefix a task with !do for workspace-relative edits or !run for all tools including shell and plugin management. Access lasts one turn. Plan mode and subagents stay read-only. This is not a sandbox and does not change Standard."
+  }
+}

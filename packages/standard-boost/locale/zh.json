@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Standard Boost",
+    "description": "新建会话选择 Standard Boost，默认只读排查。「执行：任务」允许编辑项目相对路径；「完全执行：任务」开放全部工具（含 Shell 和插件管理）。授权仅限本轮，计划模式和子代理只读。它不替代系统沙箱，也不修改原版 Standard。"
+  }
+}

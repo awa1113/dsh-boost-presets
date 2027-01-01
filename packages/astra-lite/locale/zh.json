@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Astra Lite",
+    "description": "新建会话选择 Astra Lite，直接描述插件任务。保留文件读写和前台 Shell，只做规划请用 /plan。预设只提供简短的插件指引，不指定模型。可用能力取决于已启用的插件及当前权限。"
+  }
+}

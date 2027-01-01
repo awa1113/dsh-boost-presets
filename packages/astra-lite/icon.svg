@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+  <defs>
+    <linearGradient id="astra-modules" x1="8" y1="8" x2="27" y2="28" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#58AFE7"/>
+      <stop offset="1" stop-color="#6964D7"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#astra-modules)">
+    <rect x="8" y="8" width="8.6" height="8.6" rx="2.4"/>
+    <rect x="8" y="19.4" width="8.6" height="8.6" rx="2.4"/>
+    <rect x="19.4" y="19.4" width="8.6" height="8.6" rx="2.4"/>
+  </g>
+  <path fill="#9573DA" d="M23.2 7.2a.78.78 0 0 1 1.5 0c.86 2.8 1.3 3.24 4.1 4.1a.78.78 0 0 1 0 1.5c-2.8.86-3.24 1.3-4.1 4.1a.78.78 0 0 1-1.5 0c-.86-2.8-1.3-3.24-4.1-4.1a.78.78 0 0 1 0-1.5c2.8-.86 3.24-1.3 4.1-4.1Z"/>
+</svg>
