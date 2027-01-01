@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "title": "DSH Boost Presets",
+  "plugins": [
+    {
+      "name": "dsh-standard-boost",
+      "title": {
+        "en": "Standard Boost",
+        "zh": "Standard Boost"
+      },
+      "description": {
+        "en": "Choose Standard Boost in a new session for read-only investigation. Prefix a task with !do for workspace-relative edits or !run for all tools including shell and plugin management. Access lasts one turn. Plan mode and subagents stay read-only. This is not a sandbox and does not change Standard.",
+        "zh": "新建会话选择 Standard Boost，默认只读排查。「执行：任务」允许编辑项目相对路径；「完全执行：任务」开放全部工具（含 Shell 和插件管理）。授权仅限本轮，计划模式和子代理只读。它不替代系统沙箱，也不修改原版 Standard。"
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2IiBmaWxsPSJub25lIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYm9vc3Qtc2hlbGwiIHgxPSIxMSIgeTE9IjciIHgyPSIyNCIgeTI9IjI4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiM0N0JCQkQiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjk3MUNCIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cGF0aCBmaWxsPSJ1cmwoI2Jvb3N0LXNoZWxsKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMTcgNi43YTIgMiAwIDAgMSAyIDBsOCA0LjVhMiAyIDAgMCAxIDEgMS43NVYxN2MwIDUuNC0zLjQgOS4yLTkuMSAxMmEyIDIgMCAwIDEtMS44IDBDMTEuNCAyNi4yIDggMjIuNCA4IDE3di00LjA1YTIgMiAwIDAgMSAxLTEuNzVabS4zMyA1LjA1LTUuNCAzLjZhMS4yIDEuMiAwIDEgMCAxLjM0IDJMMTggMTQuMmw0LjczIDMuMTVhMS4yIDEuMiAwIDEgMCAxLjM0LTJsLTUuNC0zLjZhMS4yIDEuMiAwIDAgMC0xLjM0IDBabTAgNS44LTQuMiAyLjhhMS4yIDEuMiAwIDEgMCAxLjM0IDJMMTggMjBsMy41MyAyLjM1YTEuMiAxLjIgMCAxIDAgMS4zNC0ybC00LjItMi44YTEuMiAxLjIgMCAwIDAtMS4zNCAwWiIvPgo8L3N2Zz4K",
+      "repository": {
+        "url": "https://github.com/awa1113/dsh-boost-presets",
+        "directory": "packages/standard-boost"
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1798803221,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/awa1113/dsh-boost-presets",
+            "commit": "3b66230bf936ff6a0693b717e69bdf0f64172bc0",
+            "path": "packages/standard-boost"
+          },
+          "engines": {
+            "dsh": "^0.4.0-rc.1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "dsh-astra-lite",
+      "title": {
+        "en": "Astra Lite",
+        "zh": "Astra Lite"
+      },
+      "description": {
+        "en": "Choose Astra Lite in a new session for brief plugin guidance, file editing and a foreground shell. Use /plan for planning only. Choose your own model. Available tools and skills depend on enabled plugins and host permissions.",
+        "zh": "新建会话选择 Astra Lite，直接描述插件任务。保留文件读写和前台 Shell，只做规划请用 /plan。预设只提供简短的插件指引，不指定模型。可用能力取决于已启用的插件及当前权限。"
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2IiBmaWxsPSJub25lIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYXN0cmEtbW9kdWxlcyIgeDE9IjgiIHkxPSI4IiB4Mj0iMjciIHkyPSIyOCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjNThBRkU3Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzY5NjRENyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPGcgZmlsbD0idXJsKCNhc3RyYS1tb2R1bGVzKSI+CiAgICA8cmVjdCB4PSI4IiB5PSI4IiB3aWR0aD0iOC42IiBoZWlnaHQ9IjguNiIgcng9IjIuNCIvPgogICAgPHJlY3QgeD0iOCIgeT0iMTkuNCIgd2lkdGg9IjguNiIgaGVpZ2h0PSI4LjYiIHJ4PSIyLjQiLz4KICAgIDxyZWN0IHg9IjE5LjQiIHk9IjE5LjQiIHdpZHRoPSI4LjYiIGhlaWdodD0iOC42IiByeD0iMi40Ii8+CiAgPC9nPgogIDxwYXRoIGZpbGw9IiM5NTczREEiIGQ9Ik0yMy4yIDcuMmEuNzguNzggMCAwIDEgMS41IDBjLjg2IDIuOCAxLjMgMy4yNCA0LjEgNC4xYS43OC43OCAwIDAgMSAwIDEuNWMtMi44Ljg2LTMuMjQgMS4zLTQuMSA0LjFhLjc4Ljc4IDAgMCAxLTEuNSAwYy0uODYtMi44LTEuMy0zLjI0LTQuMS00LjFhLjc4Ljc4IDAgMCAxIDAtMS41YzIuOC0uODYgMy4yNC0xLjMgNC4xLTQuMVoiLz4KPC9zdmc+Cg==",
+      "repository": {
+        "url": "https://github.com/awa1113/dsh-boost-presets",
+        "directory": "packages/astra-lite"
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1798803221,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/awa1113/dsh-boost-presets",
+            "commit": "3b66230bf936ff6a0693b717e69bdf0f64172bc0",
+            "path": "packages/astra-lite"
+          },
+          "engines": {
+            "dsh": "^0.4.0-rc.1"
+          }
+        }
+      ]
+    }
+  ]
+}
